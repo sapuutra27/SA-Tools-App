@@ -20,12 +20,10 @@ Setiap commit di repo ini otomatis memicu build APK di repo SA-Tools-App lewat G
 Untuk mengubah versi aplikasi, edit isi `version.txt`.
 
 ## Credits
-AndroidModLoader
-[-=KILL MAN=-] / RusJJ
-Crashlog Documents
-ARM
-Crashlog Translation, Website & Android App
-TWSVN
+## Credits
+- **AndroidModLoader**: [-=KILL MAN=-] / RusJJ
+- **Crashlog Documents**: ARM
+- **Crashlog Translation, Website & Android App**: TWSVN
 
 ## Kontak
 - Discord: https://discord.gg/3guzzRax
