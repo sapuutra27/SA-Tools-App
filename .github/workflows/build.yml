@@ -2,8 +2,15 @@ name: Build APK
 
 on:
   workflow_dispatch:
+    inputs:
+      version_name:
+        description: Versi aplikasi (kosongkan untuk ambil dari version.txt)
+        required: false
+        default: ""
   push:
     branches: [main]
+  repository_dispatch:
+    types: [sa-tools-updated]
 
 jobs:
   build:
@@ -19,6 +26,20 @@ jobs:
       - name: Cek index.html
         run: test -f app/src/main/assets/index.html
 
+      - name: Tentukan versi
+        id: ver
+        env:
+          INPUT_VERSION: ${{ inputs.version_name }}
+        run: |
+          V="$INPUT_VERSION"
+          if [ -z "$V" ] && [ -f app/src/main/assets/version.txt ]; then
+            V="$(head -n1 app/src/main/assets/version.txt)"
+          fi
+          V="$(printf '%s' "$V" | sed 's/[^0-9A-Za-z._-]//g')"
+          if [ -z "$V" ]; then V="1.0"; fi
+          echo "name=$V" >> "$GITHUB_OUTPUT"
+          echo "Versi: $V (code ${{ github.run_number }})"
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -28,9 +49,9 @@ jobs:
         with:
           gradle-version: 8.7
 
-      - run: gradle assembleDebug --no-daemon
+      - run: gradle assembleDebug --no-daemon -PappVersionName=${{ steps.ver.outputs.name }} -PappVersionCode=${{ github.run_number }}
 
       - uses: actions/upload-artifact@v4
         with:
-          name: SA-Tools-APK
+          name: SA-Tools-APK-v${{ steps.ver.outputs.name }}
           path: app/build/outputs/apk/debug/app-debug.apk
